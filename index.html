@@ -1,0 +1,1198 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Zena Brief (ዜና ብሪፍ) — DevFest Addis 2026 Finals</title>
+  <link rel="icon" href="assets/zena-z-logo.png" type="image/png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,600;0,6..72,700;1,6..72,600;1,6..72,700&family=Noto+Sans+Ethiopic:wght@400;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --bg: #08080a;
+      --surface: rgba(20, 20, 24, 0.72);
+      --line: rgba(255, 255, 255, 0.11);
+      --ink: #f7f5f0;
+      --body: rgba(244, 242, 236, 0.76);
+      --mute: rgba(244, 242, 236, 0.50);
+      --gold: #ffb347;
+      --coral: #f15b35;
+      --magenta: #d93870;
+      --violet: #7b48cc;
+      --indigo: #4b6ee8;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --spring: cubic-bezier(0.34, 1.32, 0.64, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Inter", "Noto Sans Ethiopic", system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      cursor: default;
+      user-select: none;
+    }
+
+    /* Ambient Zena Brief spectrum washes behind the canvas */
+    .aurora {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 999px;
+      filter: blur(110px);
+      opacity: 0.30;
+      will-change: transform;
+      animation: drift 16s ease-in-out infinite alternate;
+    }
+
+    .orb.gold {
+      width: 44vw;
+      height: 44vw;
+      left: -12vw;
+      bottom: -18vw;
+      background: radial-gradient(circle, #ffb347 0%, transparent 68%);
+    }
+
+    .orb.coral {
+      width: 40vw;
+      height: 40vw;
+      left: 22vw;
+      top: -16vw;
+      background: radial-gradient(circle, #f15b35 0%, transparent 70%);
+      animation-duration: 19s;
+      animation-direction: alternate-reverse;
+    }
+
+    .orb.magenta {
+      width: 42vw;
+      height: 42vw;
+      right: 12vw;
+      bottom: -14vw;
+      background: radial-gradient(circle, #d93870 0%, transparent 68%);
+      animation-duration: 21s;
+    }
+
+    .orb.indigo {
+      width: 46vw;
+      height: 46vw;
+      right: -12vw;
+      top: -10vw;
+      background: radial-gradient(circle, #4b6ee8 0%, transparent 68%);
+      animation-duration: 18s;
+      animation-direction: alternate-reverse;
+    }
+
+    @keyframes drift {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      100% { transform: translate3d(3vw, 2vh, 0) scale(1.08); }
+    }
+
+    /* Interactive Antigravity-style magnetic particle-dot canvas */
+    canvas#fx {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+      display: block;
+      pointer-events: none;
+    }
+
+    /* Subtle spotlight glow following the cursor */
+    .cursor-aura {
+      position: fixed;
+      z-index: 2;
+      width: 460px;
+      height: 460px;
+      border-radius: 999px;
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      background: radial-gradient(
+        circle,
+        rgba(241, 91, 53, 0.14) 0%,
+        rgba(217, 56, 112, 0.08) 34%,
+        rgba(75, 110, 232, 0.04) 58%,
+        transparent 74%
+      );
+      opacity: 0;
+      transition: opacity 0.35s ease;
+    }
+
+    /* Main single-viewport 16:9 stage */
+    .stage {
+      position: relative;
+      z-index: 3;
+      width: 100vw;
+      height: 100vh;
+      display: grid;
+      grid-template-columns: minmax(440px, 0.92fr) minmax(560px, 1.24fr);
+      align-items: center;
+      gap: clamp(24px, 2.8vw, 48px);
+      padding: clamp(20px, 2.6vh, 30px) clamp(28px, 4vw, 60px) clamp(32px, 4.4vh, 42px);
+    }
+
+    /* Left editorial column */
+    .left {
+      position: relative;
+      z-index: 6;
+      display: flex;
+      flex-direction: column;
+      gap: clamp(14px, 2.1vh, 21px);
+      max-width: 600px;
+      min-width: 0;
+    }
+
+    /* Subtle dark halo behind copy so headlines remain razor-sharp over drifting dots */
+    .left::before {
+      content: "";
+      position: absolute;
+      inset: -120px -110px -100px -120px;
+      z-index: -1;
+      pointer-events: none;
+      background: radial-gradient(
+        ellipse closest-side at 48% 50%,
+        rgba(8, 8, 10, 0.62) 0%,
+        rgba(8, 8, 10, 0.28) 54%,
+        rgba(8, 8, 10, 0) 100%
+      );
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      align-self: flex-start;
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      background: rgba(255, 255, 255, 0.045);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.1px;
+      text-transform: uppercase;
+      color: rgba(247, 245, 240, 0.86);
+    }
+
+    .eyebrow-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--gold), var(--coral), var(--magenta), var(--indigo));
+      box-shadow: 0 0 10px rgba(241, 91, 53, 0.85);
+      animation: pulse-dot 2.2s ease-in-out infinite;
+    }
+
+    @keyframes pulse-dot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.32); opacity: 0.72; }
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-logo-wrap {
+      position: relative;
+      width: 58px;
+      height: 58px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .brand-logo-wrap::before {
+      content: "";
+      position: absolute;
+      inset: -8px;
+      border-radius: 999px;
+      background: radial-gradient(
+        circle,
+        rgba(241, 91, 53, 0.42) 0%,
+        rgba(217, 56, 112, 0.24) 45%,
+        rgba(75, 110, 232, 0) 72%
+      );
+      filter: blur(10px);
+    }
+
+    .brand-logo {
+      position: relative;
+      width: 54px;
+      height: 54px;
+      object-fit: contain;
+      filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.45));
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .brand-en {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.9px;
+      line-height: 1;
+      color: var(--ink);
+    }
+
+    .brand-am {
+      font-family: "Noto Sans Ethiopic", sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--mute);
+      letter-spacing: 0.2px;
+    }
+
+    .hero-title {
+      margin: 0;
+      font-family: "Newsreader", "Noto Sans Ethiopic", Georgia, serif;
+      font-size: clamp(44px, 5vw, 72px);
+      font-weight: 700;
+      line-height: 0.98;
+      letter-spacing: -2.2px;
+      color: var(--ink);
+    }
+
+    .hero-title em {
+      display: inline-block;
+      font-style: italic;
+      padding-right: 6px;
+      background: linear-gradient(
+        105deg,
+        #ffb347 0%,
+        #f15b35 30%,
+        #d93870 60%,
+        #7b48cc 82%,
+        #4b6ee8 100%
+      );
+      background-size: 200% 100%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: grad-shift 8s ease-in-out infinite alternate;
+    }
+
+    @keyframes grad-shift {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 100% 50%; }
+    }
+
+    .motto-am {
+      margin: -6px 0 0;
+      font-family: "Noto Sans Ethiopic", sans-serif;
+      font-size: clamp(19px, 1.9vw, 25px);
+      font-weight: 600;
+      color: rgba(247, 245, 240, 0.88);
+      letter-spacing: -0.2px;
+    }
+
+    .motto-am span {
+      color: var(--coral);
+      font-weight: 400;
+      margin-right: 8px;
+    }
+
+    .lead {
+      margin: 0;
+      font-size: clamp(14.5px, 1.25vw, 17px);
+      line-height: 1.5;
+      color: var(--body);
+      max-width: 500px;
+    }
+
+    .proof-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .proof-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 12px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .proof-pill strong {
+      font-weight: 800;
+      background: linear-gradient(120deg, var(--gold), #ff8054, #ff6c9a);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* Interactive 6-step Journey Switcher */
+    .journey-nav {
+      display: flex;
+      flex-wrap: nowrap;
+      gap: 5px;
+      margin-top: 2px;
+    }
+
+    .j-btn {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      background: rgba(255, 255, 255, 0.035);
+      color: rgba(244, 242, 236, 0.68);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 6px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: transform 0.22s var(--spring), background 0.22s var(--ease), border-color 0.22s var(--ease), color 0.22s ease;
+    }
+
+    .j-btn:hover {
+      transform: translateY(-1px);
+      color: var(--ink);
+      border-color: rgba(255, 255, 255, 0.24);
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .j-btn.is-active {
+      color: #ffffff;
+      border-color: rgba(255, 179, 71, 0.48);
+      background: linear-gradient(108deg, rgba(241, 91, 53, 0.30) 0%, rgba(217, 56, 112, 0.26) 52%, rgba(75, 110, 232, 0.30) 100%);
+      box-shadow: 0 0 0 1px rgba(255, 179, 71, 0.16), 0 8px 20px -10px rgba(241, 91, 53, 0.55);
+    }
+
+    .j-num {
+      font-size: 9.5px;
+      font-weight: 700;
+      opacity: 0.72;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Footer with real offline QR code */
+    .foot {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-top: 4px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.09);
+    }
+
+    .qr-box {
+      width: 66px;
+      height: 66px;
+      padding: 4px;
+      border-radius: 12px;
+      background: #ffffff;
+      box-shadow: 0 10px 26px -10px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.25);
+      flex-shrink: 0;
+    }
+
+    .qr-box img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border-radius: 8px;
+      image-rendering: pixelated;
+    }
+
+    .foot-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      font-size: 12.5px;
+      line-height: 1.38;
+      color: var(--mute);
+    }
+
+    .foot-meta strong {
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 13.5px;
+    }
+
+    .foot-links {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      color: rgba(244, 242, 236, 0.78);
+      font-weight: 600;
+      font-size: 12.5px;
+    }
+
+    .foot-links span.sep {
+      color: var(--coral);
+    }
+
+    /* Right column: 3D Fanned Phone Journey Showcase */
+    .right {
+      position: relative;
+      z-index: 4;
+      height: 100%;
+      padding-top: 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      perspective: 1600px;
+    }
+
+    .deck {
+      position: relative;
+      width: 100%;
+      height: min(71vh, 578px);
+      transform-style: preserve-3d;
+      transition: transform 0.2s ease-out;
+    }
+
+    .phone {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      height: min(67vh, 542px);
+      display: inline-flex;
+      border-radius: 34px;
+      padding: 7px;
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.06) 35%, rgba(20, 20, 24, 0.94) 100%);
+      box-shadow:
+        0 40px 80px -24px rgba(0, 0, 0, 0.85),
+        0 0 0 1px rgba(255, 255, 255, 0.14);
+      transform-origin: center center;
+      cursor: pointer;
+      transition:
+        transform 0.62s var(--ease),
+        opacity 0.45s ease,
+        filter 0.45s ease,
+        box-shadow 0.45s ease;
+      will-change: transform, opacity;
+    }
+
+    .phone-screen {
+      position: relative;
+      height: 100%;
+      aspect-ratio: 474 / 1024;
+      border-radius: 28px;
+      overflow: hidden;
+      background: #111110;
+    }
+
+    .phone-screen img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: top center;
+    }
+
+    .phone-island {
+      position: absolute;
+      top: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 68px;
+      height: 17px;
+      border-radius: 999px;
+      background: #0a0a0c;
+      box-shadow: 0 1px 0 rgba(255, 255, 255, 0.12);
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .phone.is-active {
+      box-shadow:
+        0 0 0 1.5px rgba(255, 179, 71, 0.55),
+        0 0 54px -10px rgba(241, 91, 53, 0.45),
+        0 0 84px -20px rgba(75, 110, 232, 0.42),
+        0 44px 90px -22px rgba(0, 0, 0, 0.92);
+    }
+
+    .phone-label {
+      position: absolute;
+      top: -30px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: rgba(14, 14, 18, 0.94);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: var(--ink);
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      white-space: nowrap;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .phone.is-active .phone-label {
+      opacity: 1;
+      border-color: rgba(255, 179, 71, 0.55);
+      box-shadow: 0 6px 18px -6px rgba(0, 0, 0, 0.75);
+    }
+
+    /* Spotlight caption card beneath the fanned phone deck */
+    .caption-bar {
+      position: relative;
+      z-index: 40;
+      width: min(560px, 94%);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 11px 16px;
+      border-radius: 18px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: 0 20px 50px -20px rgba(0, 0, 0, 0.85);
+    }
+
+    .cap-copy {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .cap-kicker {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.9px;
+      text-transform: uppercase;
+      background: linear-gradient(95deg, var(--gold), #ff8054, #ff6c9a);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .cap-text {
+      font-size: 13.5px;
+      font-weight: 500;
+      line-height: 1.38;
+      color: var(--ink);
+    }
+
+    .cap-arrows {
+      display: inline-flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .arrow-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--ink);
+      font-size: 15px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.18s var(--spring), border-color 0.2s ease;
+    }
+
+    .arrow-btn:hover {
+      background: rgba(255, 255, 255, 0.14);
+      border-color: rgba(255, 179, 71, 0.5);
+      transform: scale(1.06);
+    }
+
+    .controls-hint {
+      position: fixed;
+      right: 22px;
+      bottom: 14px;
+      z-index: 4;
+      font-size: 11px;
+      color: rgba(244, 242, 236, 0.42);
+      letter-spacing: 0.25px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .controls-hint kbd {
+      padding: 2px 6px;
+      border-radius: 5px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.06);
+      color: rgba(244, 242, 236, 0.72);
+      font-family: inherit;
+      font-size: 10px;
+      font-weight: 600;
+    }
+
+    .live-btn {
+      position: fixed;
+      top: 18px;
+      right: 22px;
+      z-index: 5;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      background: rgba(16, 16, 20, 0.65);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: transform 0.2s var(--spring), border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .live-btn:hover {
+      transform: translateY(-1px);
+      border-color: rgba(255, 179, 71, 0.55);
+      background: rgba(241, 91, 53, 0.18);
+    }
+
+    .live-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: #4ede9f;
+      box-shadow: 0 0 8px #4ede9f;
+    }
+
+    @media (max-width: 1040px) {
+      html, body {
+        overflow-y: auto;
+      }
+      .stage {
+        height: auto;
+        min-height: 100vh;
+        grid-template-columns: 1fr;
+        padding: 64px 24px 48px;
+      }
+      .right {
+        height: 540px;
+        padding-top: 32px;
+      }
+      .deck {
+        height: 440px;
+      }
+      .phone {
+        height: 410px;
+      }
+      .journey-nav {
+        flex-wrap: wrap;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .orb, .eyebrow-dot, .hero-title em {
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="aurora" aria-hidden="true">
+    <span class="orb gold"></span>
+    <span class="orb coral"></span>
+    <span class="orb magenta"></span>
+    <span class="orb indigo"></span>
+  </div>
+
+  <canvas id="fx" aria-hidden="true"></canvas>
+  <div class="cursor-aura" id="cursorAura" aria-hidden="true"></div>
+
+  <a class="live-btn" href="https://t.me/ZenaBriefBot/app" target="_blank" rel="noopener noreferrer">
+    <span class="live-dot" aria-hidden="true"></span>
+    <span>Open Live Mini App ↗</span>
+  </a>
+
+  <main class="stage">
+    <!-- Left Opening Statement -->
+    <section class="left" aria-label="Zena Brief Overview">
+      <span class="eyebrow">
+        <span class="eyebrow-dot" aria-hidden="true"></span>
+        <span>DevFest Addis 2026 · Top 6 Finalist · Challenge 01</span>
+      </span>
+
+      <div class="brand-row">
+        <div class="brand-logo-wrap">
+          <img src="assets/zena-z-logo.png" alt="Zena Brief logo" class="brand-logo" />
+        </div>
+        <div class="brand-text">
+          <span class="brand-en">Zena Brief</span>
+          <span class="brand-am">ዜና ብሪፍ</span>
+        </div>
+      </div>
+
+      <h1 class="hero-title">
+        Beyond the<br />
+        <em>headline.</em>
+      </h1>
+      <p class="motto-am"><span>/</span>ከርዕሱ ባሻገር።</p>
+
+      <p class="lead">
+        13 public Ethiopian news &amp; regulatory feeds merged into one bilingual Telegram briefing — with grounded AI Q&amp;A, neural audio, and Chapa v2 checkout.
+      </p>
+
+      <div class="proof-row" aria-label="Verified highlights">
+        <span class="proof-pill"><strong>13</strong> Live Sources</span>
+        <span class="proof-pill"><strong>31/31</strong> Tests</span>
+        <span class="proof-pill"><strong>~3 ms</strong> Guardrail</span>
+        <span class="proof-pill"><strong>Chapa v2</strong> Test Mode</span>
+      </div>
+
+      <nav class="journey-nav" id="journeyNav" aria-label="Product journey screens"></nav>
+
+      <div class="foot">
+        <div class="qr-box">
+          <img src="assets/qr-telegram.png" alt="QR code to open Zena Brief inside Telegram" />
+        </div>
+        <div class="foot-meta">
+          <strong>Scan to try @ZenaBriefBot live on your phone</strong>
+          <div class="foot-links">
+            <span>t.me/ZenaBriefBot/app</span>
+            <span class="sep">·</span>
+            <span>zena-brief.vercel.app</span>
+            <span class="sep">·</span>
+            <span>Team Qene Tech</span>
+          </div>
+          <span>Wondatir · Fikiretsion · Natnael · Tekleab</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Fanned 3D Interactive Phone Journey -->
+    <section class="right" aria-label="Interactive product journey">
+      <div class="deck" id="deck"></div>
+
+      <div class="caption-bar" aria-live="polite">
+        <div class="cap-copy">
+          <span class="cap-kicker" id="capKicker"></span>
+          <span class="cap-text" id="capText"></span>
+        </div>
+        <div class="cap-arrows">
+          <button type="button" class="arrow-btn" id="prevBtn" aria-label="Previous screen">←</button>
+          <button type="button" class="arrow-btn" id="nextBtn" aria-label="Next screen">→</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="controls-hint" aria-hidden="true">
+    <span><kbd>←</kbd> <kbd>→</kbd> step</span>
+    <span><kbd>Space</kbd> auto-tour</span>
+    <span><kbd>F</kbd> fullscreen</span>
+    <span>click anywhere for pulse</span>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. Intentional 6-screen product journey (real production screenshots)
+    // =========================================================================
+    const SCREENS = [
+      {
+        num: "01",
+        tab: "Welcome",
+        kicker: "01 · First Impression — Zero Install, Zero Signup",
+        text: "Keynote Addis skyline, custom sparkle-Z identity, bilingual motto, and instant browser fallback with Open in Telegram.",
+        src: "assets/shot-welcome.png",
+        alt: "Zena Brief Dark Mode Welcome screen with Addis Ababa skyline and gradient Z logo",
+      },
+      {
+        num: "02",
+        tab: "For You",
+        kicker: "02 · One Story, Not Ten Copies (EN + አማ)",
+        text: "13 public outlets & official regulators (NBE, ECMA, ESX) merged with real logos, Ethiopic date, and glowing PRO ring.",
+        src: "assets/shot-foryou-photo.png",
+        alt: "Zena Brief For You feed showing live Ethiopian news photo, publisher logos, and EN/AM toggle",
+      },
+      {
+        num: "03",
+        tab: "Audio",
+        kicker: "03 · Hands-Free Inclusion — Live Neural Voice",
+        text: "High-contrast Walking Mode reads the Top 5 in English & natural Amharic (~2.5 s Gemini WAV + offline device fallback).",
+        src: "assets/shot-audio-live.png",
+        alt: "Zena Brief Walking Mode audio player with Story 1 of 5, equalizer, and Amharic voice toggle",
+      },
+      {
+        num: "04",
+        tab: "Ask AI",
+        kicker: "04 · Self-Learning Retrieval — zena-ir-v1.0 + Gemini",
+        text: "Live banking brief hits 95% match · v1.0: BM25F, Ethiopic morphology, 33 EN↔AM concepts, PPMI, MMR & cited links.",
+        src: "assets/shot-ask-live.png",
+        alt: "Zena Brief Ask News returning a live grounded Gemini banking answer with 95% match chip and 4 sources",
+      },
+      {
+        num: "05",
+        tab: "Guardrail",
+        kicker: "05 · Honest Refusal — Zero Hallucination, ~3 ms",
+        text: "Off-topic queries like “Who won the NBA game last night?” are refused locally before spending a single Gemini token.",
+        src: "assets/shot-guardrail.png",
+        alt: "Zena Brief local guardrail refusing NBA question with 0 citations and Local guardrail chip",
+      },
+      {
+        num: "06",
+        tab: "Chapa v2",
+        kicker: "06 · Ready to Monetize — Server-Verified Test Rail",
+        text: "Branded Chapa API v2 hosted checkout (200 ETB Pro / 10,000 ETB Enterprise), anti-tamper pricing & HMAC webhook.",
+        src: "assets/shot-chapa.png",
+        alt: "Zena Brief Dark Mode checkout sheet displaying Pay 200 ETB with Chapa branded button",
+      },
+    ];
+
+    const deck = document.getElementById("deck");
+    const nav = document.getElementById("journeyNav");
+    const capKicker = document.getElementById("capKicker");
+    const capText = document.getElementById("capText");
+
+    let active = 0;
+    let autoPlay = true;
+    let autoTimer = null;
+
+    const phoneEls = SCREENS.map((s, i) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "j-btn";
+      btn.innerHTML = `<span class="j-num">${s.num}</span><span>${s.tab}</span>`;
+      btn.addEventListener("click", () => {
+        autoPlay = false;
+        setActive(i);
+      });
+      nav.appendChild(btn);
+
+      const el = document.createElement("div");
+      el.className = "phone";
+      el.setAttribute("role", "button");
+      el.setAttribute("tabindex", "0");
+      el.setAttribute("aria-label", `${s.num} ${s.tab}`);
+      el.innerHTML = `
+        <span class="phone-label">${s.num} · ${s.tab}</span>
+        <div class="phone-screen">
+          <span class="phone-island" aria-hidden="true"></span>
+          <img src="${s.src}" alt="${s.alt}" draggable="false" />
+        </div>
+      `;
+      el.addEventListener("click", (e) => {
+        e.stopPropagation();
+        autoPlay = false;
+        setActive(i);
+      });
+      deck.appendChild(el);
+      return el;
+    });
+
+    const navBtns = Array.from(nav.querySelectorAll(".j-btn"));
+
+    function circularOffset(i, current, total) {
+      let d = i - current;
+      if (d > total / 2) d -= total;
+      if (d < -total / 2) d += total;
+      return d;
+    }
+
+    function setActive(index) {
+      active = (index + SCREENS.length) % SCREENS.length;
+      const item = SCREENS[active];
+      capKicker.textContent = item.kicker;
+      capText.textContent = item.text;
+
+      navBtns.forEach((b, i) => b.classList.toggle("is-active", i === active));
+
+      const spread = Math.min(window.innerWidth * 0.118, 166);
+      phoneEls.forEach((el, i) => {
+        const d = circularOffset(i, active, SCREENS.length);
+        const abs = Math.abs(d);
+        el.classList.toggle("is-active", d === 0);
+
+        if (d === 0) {
+          el.style.transform = `translate(-50%, -50%) translate3d(0, 0, 56px) scale(1.02) rotateY(0deg)`;
+          el.style.opacity = "1";
+          el.style.filter = "none";
+          el.style.zIndex = "30";
+        } else if (abs === 1) {
+          el.style.transform = `translate(-50%, -50%) translate3d(${d * spread}px, 14px, -34px) scale(0.84) rotateY(${-d * 18}deg) rotateZ(${d * 3}deg)`;
+          el.style.opacity = "0.78";
+          el.style.filter = "brightness(0.76) saturate(0.9)";
+          el.style.zIndex = "20";
+        } else if (abs === 2) {
+          const farShift = d < 0 ? d * spread * 0.80 : d * spread * 0.84;
+          el.style.transform = `translate(-50%, -50%) translate3d(${farShift}px, 28px, -124px) scale(0.66) rotateY(${-d * 24}deg) rotateZ(${d * 5}deg)`;
+          el.style.opacity = d < 0 ? "0.20" : "0.28";
+          el.style.filter = d < 0 ? "brightness(0.42) blur(1.8px)" : "brightness(0.50) blur(1.2px)";
+          el.style.zIndex = "10";
+        } else {
+          el.style.transform = `translate(-50%, -50%) translate3d(0, 42px, -220px) scale(0.54)`;
+          el.style.opacity = "0";
+          el.style.filter = "blur(3px)";
+          el.style.zIndex = "1";
+        }
+      });
+    }
+
+    function startAutoTimer() {
+      if (autoTimer) clearInterval(autoTimer);
+      autoTimer = setInterval(() => {
+        if (autoPlay) setActive(active + 1);
+      }, 4200);
+    }
+
+    document.getElementById("prevBtn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      autoPlay = false;
+      setActive(active - 1);
+    });
+    document.getElementById("nextBtn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      autoPlay = false;
+      setActive(active + 1);
+    });
+
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight") {
+        autoPlay = false;
+        setActive(active + 1);
+      } else if (e.key === "ArrowLeft") {
+        autoPlay = false;
+        setActive(active - 1);
+      } else if (e.key === " ") {
+        e.preventDefault();
+        autoPlay = !autoPlay;
+      } else if (e.key.toLowerCase() === "f") {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen?.().catch(() => {});
+        } else {
+          document.exitFullscreen?.().catch(() => {});
+        }
+      }
+    });
+
+    window.addEventListener("resize", () => setActive(active));
+    setActive(0);
+    startAutoTimer();
+
+    // =========================================================================
+    // 2. Antigravity-style magnetic particle-dot cursor canvas (Zena Brief hues)
+    // =========================================================================
+    const canvas = document.getElementById("fx");
+    const ctx = canvas.getContext("2d");
+    const aura = document.getElementById("cursorAura");
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    // Exact Zena Brief gradient-sparkle "Z" logo palette
+    const PALETTE = [
+      [255, 179, 71],  // sunset gold
+      [241, 91, 53],   // Zena coral
+      [217, 56, 112],  // crimson-magenta
+      [130, 74, 206],  // royal violet
+      [75, 110, 232],  // indigo
+    ];
+
+    let W = 0;
+    let H = 0;
+    let dpr = 1;
+    let dots = [];
+    const ripples = [];
+    const mouse = { x: -9999, y: -9999, tx: -9999, ty: -9999, active: false };
+
+    function buildDots() {
+      W = window.innerWidth;
+      H = window.innerHeight;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.floor(W * dpr);
+      canvas.height = Math.floor(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      dots = [];
+      const spacing = Math.max(46, Math.min(64, Math.sqrt((W * H) / 310)));
+      const cols = Math.ceil(W / spacing) + 1;
+      const rows = Math.ceil(H / spacing) + 1;
+
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const jitterX = (Math.random() - 0.5) * spacing * 0.55;
+          const jitterY = (Math.random() - 0.5) * spacing * 0.55;
+          const hx = c * spacing + jitterX;
+          const hy = r * spacing + jitterY;
+          const diag = Math.max(0, Math.min(1, (hx / W) * 0.72 + (1 - hy / H) * 0.28));
+          const pIdx = Math.min(PALETTE.length - 1, Math.floor(diag * PALETTE.length + Math.random() * 0.9));
+          const rgb = PALETTE[Math.max(0, pIdx)];
+          dots.push({
+            hx, hy,
+            x: hx, y: hy,
+            vx: 0, vy: 0,
+            size: 1.5 + Math.random() * 1.9,
+            phase: Math.random() * Math.PI * 2,
+            rgb,
+          });
+        }
+      }
+    }
+
+    window.addEventListener("resize", buildDots);
+    buildDots();
+
+    window.addEventListener("pointermove", (e) => {
+      mouse.tx = e.clientX;
+      mouse.ty = e.clientY;
+      mouse.active = true;
+      aura.style.opacity = "1";
+      aura.style.left = `${e.clientX}px`;
+      aura.style.top = `${e.clientY}px`;
+
+      // Gentle 3D parallax tilt on the phone stage
+      if (!reducedMotion) {
+        const nx = (e.clientX / W - 0.5) * 2;
+        const ny = (e.clientY / H - 0.5) * 2;
+        deck.style.transform = `rotateY(${nx * 5}deg) rotateX(${-ny * 3.5}deg)`;
+      }
+    });
+
+    window.addEventListener("pointerleave", () => {
+      mouse.active = false;
+      aura.style.opacity = "0";
+      deck.style.transform = "rotateY(0deg) rotateX(0deg)";
+    });
+
+    window.addEventListener("click", (e) => {
+      ripples.push({ x: e.clientX, y: e.clientY, r: 10, life: 1 });
+    });
+
+    let t = 0;
+    function frame() {
+      t += 0.016;
+      ctx.clearRect(0, 0, W, H);
+
+      // Gentle autonomous drift orb when presenter steps away from mouse
+      const fx = mouse.active ? mouse.tx : W * 0.54 + Math.cos(t * 0.42) * W * 0.24;
+      const fy = mouse.active ? mouse.ty : H * 0.48 + Math.sin(t * 0.58) * H * 0.22;
+      mouse.x += (fx - mouse.x) * 0.14;
+      mouse.y += (fy - mouse.y) * 0.14;
+
+      // Update ripples
+      for (let i = ripples.length - 1; i >= 0; i--) {
+        const rp = ripples[i];
+        rp.r += 11;
+        rp.life -= 0.022;
+        if (rp.life <= 0) {
+          ripples.splice(i, 1);
+          continue;
+        }
+        ctx.beginPath();
+        ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(241, 91, 53, ${rp.life * 0.22})`;
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      }
+
+      const radius = mouse.active ? 210 : 190;
+      const radiusSq = radius * radius;
+
+      for (let i = 0; i < dots.length; i++) {
+        const d = dots[i];
+        const driftX = reducedMotion ? 0 : Math.sin(t * 0.7 + d.phase) * 4;
+        const driftY = reducedMotion ? 0 : Math.cos(t * 0.6 + d.phase) * 4;
+        const targetX = d.hx + driftX;
+        const targetY = d.hy + driftY;
+
+        // Spring pull back home
+        d.vx += (targetX - d.x) * 0.055;
+        d.vy += (targetY - d.y) * 0.055;
+
+        // Antigravity-style magnetic repulsion + slight swirl around cursor
+        const dx = d.x - mouse.x;
+        const dy = d.y - mouse.y;
+        const distSq = dx * dx + dy * dy;
+        let energy = 0;
+
+        if (!reducedMotion && distSq < radiusSq && distSq > 1) {
+          const dist = Math.sqrt(distSq);
+          const force = (1 - dist / radius);
+          const push = force * force * 14;
+          const nx = dx / dist;
+          const ny = dy / dist;
+          d.vx += nx * push - ny * force * 1.4;
+          d.vy += ny * push + nx * force * 1.4;
+          energy = force;
+        }
+
+        // Click shockwave impulse
+        for (let r = 0; r < ripples.length; r++) {
+          const rp = ripples[r];
+          const rdx = d.x - rp.x;
+          const rdy = d.y - rp.y;
+          const rdist = Math.sqrt(rdx * rdx + rdy * rdy);
+          const band = Math.abs(rdist - rp.r);
+          if (band < 42 && rdist > 1) {
+            const impulse = (1 - band / 42) * rp.life * 6.5;
+            d.vx += (rdx / rdist) * impulse;
+            d.vy += (rdy / rdist) * impulse;
+            energy = Math.max(energy, rp.life * 0.8);
+          }
+        }
+
+        d.vx *= 0.82;
+        d.vy *= 0.82;
+        d.x += d.vx;
+        d.y += d.vy;
+
+        const alpha = 0.24 + energy * 0.74;
+        const rSize = d.size + energy * 2.8;
+        const [rr, gg, bb] = d.rgb;
+
+        ctx.beginPath();
+        ctx.arc(d.x, d.y, rSize, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(${rr}, ${gg}, ${bb}, ${alpha.toFixed(3)})`;
+        ctx.fill();
+
+        if (energy > 0.35) {
+          ctx.beginPath();
+          ctx.arc(d.x, d.y, rSize * 2.3, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(${rr}, ${gg}, ${bb}, ${(energy * 0.14).toFixed(3)})`;
+          ctx.fill();
+        }
+      }
+
+      if (!reducedMotion) requestAnimationFrame(frame);
+    }
+
+    frame();
+  </script>
+</body>
+</html>
